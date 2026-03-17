@@ -1,0 +1,7 @@
+<extentreports>
+    <configuration>
+        <theme>dark</theme>
+        <documentTitle>Automation Report</documentTitle>
+        <reportName>Flight Booking Test Report</reportName>
+    </configuration>
+</extentreports>
