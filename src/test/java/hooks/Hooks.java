@@ -3,42 +3,66 @@ package hooks;
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.Scenario;
+import org.apache.commons.io.FileUtils;
 import org.openqa.selenium.*;
-import org.openqa.selenium.chrome.ChromeDriver;
-//import utils.ScreenshotUtil;
+import com.aventstack.extentreports.*;
 
-import java.time.Duration;
+import utils.DriverFactory;
+import utils.ExtentManager;
+
+import java.io.File;
 
 public class Hooks {
 
-    public static WebDriver driver;
-
     @Before
-    public void setup() throws InterruptedException {
+    public void setup(Scenario scenario) {
 
-        System.setProperty("webdriver.chrome.driver",
-                "C:\\Users\\sreenadhy\\Softwares\\chromedriver.exe");
+        // 🔥 Initialize driver from DriverFactory
+        DriverFactory.initDriver();
 
-        driver = new ChromeDriver();
-
-        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
-        driver.manage().window().maximize();
-
-
-
-        Thread.sleep(3000);
+        // 🔥 Extent setup
+        ExtentTest extentTest = ExtentManager.getInstance().createTest(scenario.getName());
+        ExtentManager.setTest(extentTest);
     }
+
     @After
     public void tearDown(Scenario scenario) {
 
-        if (scenario.isFailed()) {
+        WebDriver driver = DriverFactory.getDriver();
 
-            byte[] screenshot = ((TakesScreenshot) driver)
-                    .getScreenshotAs(OutputType.BYTES);
+        if (driver != null) {
 
-            scenario.attach(screenshot, "image/png", "Failure Screenshot");
+            if (scenario.isFailed()) {
+
+                try {
+                    TakesScreenshot ts = (TakesScreenshot) driver;
+
+                    File src = ts.getScreenshotAs(OutputType.FILE);
+                    String path = "target/screenshots/" + scenario.getName().replaceAll(" ", "_") + ".png";
+
+                    FileUtils.copyFile(src, new File(path));
+
+                    // 🔥 Extent report attach
+                    ExtentManager.getTest().fail("Test Failed",
+                            MediaEntityBuilder.createScreenCaptureFromPath(path).build());
+
+                    // 🔥 Cucumber attach
+                    byte[] screenshot = ts.getScreenshotAs(OutputType.BYTES);
+                    scenario.attach(screenshot, "image/png", "Failure Screenshot");
+
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+
+            } else {
+                ExtentManager.getTest().pass("Test Passed");
+            }
+
+            // 🔥 Quit driver safely
+            DriverFactory.quitDriver();
         }
 
-        driver.quit();
+        // 🔥 Flush report
+        ExtentManager.getInstance().flush();
     }
 }

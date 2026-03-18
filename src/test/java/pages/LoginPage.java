@@ -1,39 +1,33 @@
 package pages;
 
 import org.openqa.selenium.*;
-import org.openqa.selenium.support.ui.*;
-import java.time.Duration;
 
-public class LoginPage {
-
-    WebDriver driver;
-    WebDriverWait wait;
+public class LoginPage extends BasePage {
 
     public LoginPage(WebDriver driver) {
-        this.driver = driver;
-        wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+        super(driver);
     }
 
     // Locators
-    By loginBtn = By.xpath("//a[contains(text(),'Login')]");
+    By loginBtn = By.xpath("(//span[contains(text(),'Login')])[1]");
     By email = By.xpath("//input[@name='email']");
     By password = By.xpath("//input[@name='password']");
-    By submit = By.xpath("//button[contains(text(),'Login')]");
+    By submit = By.xpath("//button[@type='submit']");
 
     // Actions
-    public void clickLogin() {
-        wait.until(ExpectedConditions.elementToBeClickable(loginBtn)).click();
+    public void clickLoginButton() {
+        click(loginBtn);
     }
 
     public void enterEmail(String user) {
-        wait.until(ExpectedConditions.visibilityOfElementLocated(email)).sendKeys(user);
+        sendKeys(email, user);
     }
 
     public void enterPassword(String pass) {
-        wait.until(ExpectedConditions.visibilityOfElementLocated(password)).sendKeys(pass);
+        sendKeys(password, pass);
     }
 
     public void clickSubmit() {
-        wait.until(ExpectedConditions.elementToBeClickable(submit)).click();
+        click(submit);
     }
 }

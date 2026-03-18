@@ -1,45 +1,46 @@
 package steps;
 
-import hooks.Hooks;
 import io.cucumber.java.en.*;
-import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import pages.LoginPage;
+import utils.DriverFactory;
+import utils.ExtentManager;
 
 public class LoginSteps {
 
-    WebDriver driver = Hooks.driver;
+    private LoginPage loginPage;
+
+    // 🔥 Initialize AFTER driver is ready
+    private LoginPage getLoginPage() {
+        WebDriver driver = DriverFactory.getDriver();
+        return new LoginPage(driver);
+    }
 
     @When("user clicks login button")
-    public void user_clicks_login_button() throws InterruptedException {
-
-        driver.findElement(By.xpath("(//span[contains(text(),'Login')])[1]")).click();
-    Thread.sleep(3000);
+    public void user_clicks_login_button() {
+        loginPage = getLoginPage();
+        loginPage.clickLoginButton();
     }
 
     @When("user enters username {string}")
     public void user_enters_username(String username) {
-
-        driver.findElement(By.xpath("//input[@id='email']")).sendKeys(username);
+        loginPage.enterEmail(username);
+        ExtentManager.getTest().info("Username: " + username);
     }
 
     @When("user enters password {string}")
     public void user_enters_password(String password) {
-
-        driver.findElement(By.xpath("//input[@id='password']")).sendKeys(password);
+        loginPage.enterPassword(password);
+        ExtentManager.getTest().info("Password: " + password);
     }
 
     @When("user clicks login")
-    public void user_clicks_login() throws InterruptedException {
-
-        driver.findElement(By.xpath("//button[@type='submit']")).click();
-
-        Thread.sleep(4000);
+    public void user_clicks_login() {
+        loginPage.clickSubmit();
     }
 
     @Then("user should be logged in successfully")
     public void user_should_be_logged_in_successfully() {
-
         System.out.println("Login successful");
     }
-
 }

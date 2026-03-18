@@ -81,7 +81,7 @@ public class BookingPage {
 
         ((JavascriptExecutor) driver).executeScript("window.scrollBy(0,1000)");
 
-        if(type.equalsIgnoreCase("credit")) {
+        if (type.equalsIgnoreCase("credit")) {
             wait.until(ExpectedConditions.elementToBeClickable(creditCard)).click();
         } else {
             wait.until(ExpectedConditions.elementToBeClickable(wallet)).click();
